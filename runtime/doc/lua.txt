@@ -4703,11 +4703,19 @@ https://github.com/neovim/neovim/issues/25509
 Provides operations to compare, calculate, and convert positions represented
 by |vim.Pos| objects.
 
+Position conventions (see |api-indexing|):
+• |vim.pos.cursor()|, |vim.pos.mark()|: (1,0)-indexed (1-based line, 0-based
+  byte column).
+• |vim.pos.extmark()|: (0,0)-indexed (0-based line, 0-based byte column).
+• |vim.pos.lsp()|: LSP `lsp.Position` (0-based line, character offset in the
+  encoding).
+• |vim.pos.offset()|: 0-based byte offset.
+
 
 vim.Pos                                                              *vim.Pos*
-    Represents a buffer position based on |api-indexing| (0-indexed,
-    end-exclusive ranges). Call `vim.pos()` to create a new `vim.Pos` by
-    passing the {buf}, {row}, and {col} of a position.
+    Represents a buffer position based on |api-indexing| (0-based row and byte
+    column). Call `vim.pos()` to create a new `vim.Pos` by passing the {buf},
+    {row}, and {col} of a position.
 
     Example: >lua
         local pos1 = vim.pos(0, 3, 5)
@@ -4729,11 +4737,12 @@ vim.Pos                                                              *vim.Pos*
     Fields: ~
       • {buf}  (`integer`) buffer handle.
       • {col}  (`integer`) 0-based byte index.
-      • {row}  (`integer`) 0-based byte index.
+      • {row}  (`integer`) 0-based line index.
 
 
 cursor({buf}, {pos})                                        *vim.pos.cursor()*
-    Creates a new |vim.Pos| from cursor position (see |api-indexing|).
+    Creates a new |vim.Pos| from cursor position (1,0)-indexed (see
+    |api-indexing|).
 
     If {pos} is omitted, the first argument is treated as {win} instead of
     {buf}, and the current cursor position of {win} is used. If {win} is also
@@ -4758,7 +4767,8 @@ cursor({buf}, {pos})                                        *vim.pos.cursor()*
         (`vim.Pos`)
 
 extmark({buf}, {row}, {col})                               *vim.pos.extmark()*
-    Creates a new |vim.Pos| from extmark position (see |api-indexing|).
+    Creates a new |vim.Pos| from extmark position (0,0)-indexed (see
+    |api-indexing|).
 
     Example: >lua
         local pos = vim.pos.extmark(0, 3, 5)
@@ -4773,7 +4783,8 @@ extmark({buf}, {row}, {col})                               *vim.pos.extmark()*
         (`vim.Pos`)
 
 lsp({buf}, {pos}, {position_encoding})                         *vim.pos.lsp()*
-    Creates a new |vim.Pos| from `lsp.Position`.
+    Creates a new |vim.Pos| from `lsp.Position` (0-based line, character
+    offset in {position_encoding}).
 
     Example: >lua
         local lsp_pos = {
@@ -4793,7 +4804,8 @@ lsp({buf}, {pos}, {position_encoding})                         *vim.pos.lsp()*
         (`vim.Pos`)
 
 mark({buf}, {lnum}, {col})                                    *vim.pos.mark()*
-    Creates a new |vim.Pos| from mark position (see |api-indexing|).
+    Creates a new |vim.Pos| from mark position (1,0)-indexed (see
+    |api-indexing|).
 
     Example: >lua
         local mark_info = vim.api.nvim_get_mark('M')
@@ -4815,7 +4827,7 @@ mark({buf}, {lnum}, {col})                                    *vim.pos.mark()*
         (`vim.Pos`)
 
 offset({buf}, {offset})                                     *vim.pos.offset()*
-    Creates a new |vim.Pos| from buffer (bytes) offset.
+    Creates a new |vim.Pos| from 0-based buffer byte offset.
 
     Example: >lua
         local offset = vim.api.nvim_buf_get_offset(0, vim.api.nvim_buf_line_count(0))
@@ -4830,7 +4842,7 @@ offset({buf}, {offset})                                     *vim.pos.offset()*
         (`vim.Pos`)
 
 to_cursor({pos})                                         *vim.pos.to_cursor()*
-    Converts |vim.Pos| to cursor position (see |api-indexing|).
+    Converts |vim.Pos| to cursor position (1,0)-indexed (see |api-indexing|).
 
     Example: >lua
         local pos = vim.pos(0, 3, 5)
@@ -4847,7 +4859,7 @@ to_cursor({pos})                                         *vim.pos.to_cursor()*
         (`[integer, integer]`) (lnum, col) tuple
 
 to_extmark({pos})                                       *vim.pos.to_extmark()*
-    Converts |vim.Pos| to extmark position (see |api-indexing|).
+    Converts |vim.Pos| to extmark position (0,0)-indexed (see |api-indexing|).
 
     Example: >lua
         local pos = vim.pos(0, 3, 5)
@@ -4864,7 +4876,8 @@ to_extmark({pos})                                       *vim.pos.to_extmark()*
         (`integer`) col
 
 to_lsp({pos}, {position_encoding})                          *vim.pos.to_lsp()*
-    Converts |vim.Pos| to `lsp.Position`.
+    Converts |vim.Pos| to `lsp.Position` (0-based line, character offset in
+    {position_encoding}).
 
     Example: >lua
         local pos = vim.pos(0, 3, 5)
@@ -4881,7 +4894,7 @@ to_lsp({pos}, {position_encoding})                          *vim.pos.to_lsp()*
         (`lsp.Position`)
 
 to_mark({pos})                                             *vim.pos.to_mark()*
-    Converts |vim.Pos| to mark position (see |api-indexing|).
+    Converts |vim.Pos| to mark position (1,0)-indexed (see |api-indexing|).
 
     Example: >lua
         local pos = vim.pos(0, 3, 5)
@@ -4899,7 +4912,7 @@ to_mark({pos})                                             *vim.pos.to_mark()*
         (`integer`) col
 
 to_offset({pos})                                         *vim.pos.to_offset()*
-    Converts |vim.Pos| to buffer (bytes) offset.
+    Converts |vim.Pos| to 0-based buffer byte offset.
 
     Example: >lua
         local p1 = vim.pos(0, 3, 5)
@@ -4929,11 +4942,18 @@ https://github.com/neovim/neovim/issues/25509
 Provides operations to compare, calculate, and convert ranges represented by
 |vim.Range| objects.
 
+Range conventions (see |api-indexing|):
+• |vim.range.mark()|: (1,0)-indexed mark range. The end is inclusive unless
+  'selection' is "exclusive".
+• |vim.range.extmark()|: (0,0)-indexed extmark range.
+• |vim.range.lsp()|: LSP `lsp.Range` (0-based lines, character offsets in the
+  encoding).
+
 
 vim.Range                                                          *vim.Range*
-    Represents a range based on |api-indexing| (0-indexed, end-exclusive).
-    Call `vim.range()` to create a new range by passing start and end
-    positions (|vim.Pos|).
+    Represents a range based on |api-indexing| (0-based, end-exclusive). Call
+    `vim.range()` to create a new range by passing start and end positions
+    (|vim.Pos|).
 
     Both positions must have the same optional fields, which may enable
     additional capabilities (such as format conversions).
@@ -4951,7 +4971,7 @@ vim.Range                                                          *vim.Range*
         -- a range starting at the row 3, column 5 and ending at where the row 3 ends
         -- (including the newline at the end of line 3).
 
-        -- Operators are overloaded for comparing two `vim.Pos` objects.
+        -- Operators are overloaded for comparing two `vim.Range` objects.
         if range1 == range2 then
           print("range1 and range2 are the same range")
         end
@@ -4960,13 +4980,14 @@ vim.Range                                                          *vim.Range*
     Fields: ~
       • {buf}        (`integer`) Optional buffer handle.
       • {end_col}    (`integer`) 0-based byte index.
-      • {end_row}    (`integer`) 0-based byte index.
+      • {end_row}    (`integer`) 0-based line index.
       • {start_col}  (`integer`) 0-based byte index.
-      • {start_row}  (`integer`) 0-based byte index.
+      • {start_row}  (`integer`) 0-based line index.
 
 
 extmark({buf}, {start_row}, {start_col}, {end_row}, {end_col})  *vim.range.extmark()*
-    Creates a new |vim.Range| from extmark range (see |api-indexing|).
+    Creates a new |vim.Range| from extmark range (0,0)-indexed (see
+    |api-indexing|).
 
     Example: >lua
         local range = vim.range.extmark(0, 3, 5, 4, 0)
@@ -5014,7 +5035,8 @@ is_empty({range})                                       *vim.range.is_empty()*
         (`boolean`) `true` if the given range is empty.
 
 lsp({buf}, {range}, {position_encoding})                     *vim.range.lsp()*
-    Creates a new |vim.Range| from `lsp.Range`.
+    Creates a new |vim.Range| from `lsp.Range` (0-based lines, character
+    offsets in {position_encoding}).
 
     Example: >lua
         local lsp_range = {
@@ -5034,7 +5056,9 @@ lsp({buf}, {range}, {position_encoding})                     *vim.range.lsp()*
         (`vim.Range`)
 
 mark({buf}, {start_lnum}, {start_col}, {end_lnum}, {end_col})  *vim.range.mark()*
-    Creates a new |vim.Range| from "mark-indexed" range (see |api-indexing|).
+    Creates a new |vim.Range| from mark range (1,0)-indexed (see
+    |api-indexing|). The end is treated as inclusive unless 'selection' is
+    "exclusive".
 
     Example: >lua
         -- A range represented by marks may be end-inclusive (decided by 'selection' option).
@@ -5056,7 +5080,7 @@ mark({buf}, {start_lnum}, {start_col}, {end_lnum}, {end_col})  *vim.range.mark()
         (`vim.Range`)
 
 to_extmark({range})                                   *vim.range.to_extmark()*
-    Converts |vim.Range| to extmark range (see |api-indexing|).
+    Converts |vim.Range| to extmark range (0,0)-indexed (see |api-indexing|).
 
     Example: >lua
         local range = vim.range(0, 3, 5, 4, 0)
@@ -5075,7 +5099,8 @@ to_extmark({range})                                   *vim.range.to_extmark()*
         (`integer`) end_col
 
 to_lsp({range}, {position_encoding})                      *vim.range.to_lsp()*
-    Converts |vim.Range| to `lsp.Range`.
+    Converts |vim.Range| to `lsp.Range` (0-based lines, character offsets in
+    {position_encoding}).
 
     Example: >lua
         local range = vim.range(0, 3, 5, 4, 0)
@@ -5092,7 +5117,8 @@ to_lsp({range}, {position_encoding})                      *vim.range.to_lsp()*
         (`lsp.Range`)
 
 to_mark({range})                                         *vim.range.to_mark()*
-    Converts |vim.Range| to extmark range (see |api-indexing|).
+    Converts |vim.Range| to mark range (1,0)-indexed (see |api-indexing|). The
+    end is inclusive unless 'selection' is "exclusive".
 
     Example: >lua
         local range = vim.range(0, 3, 5, 4, 0)

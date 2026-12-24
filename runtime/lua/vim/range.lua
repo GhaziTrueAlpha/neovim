@@ -5,12 +5,18 @@
 ---
 --- Provides operations to compare, calculate, and convert ranges represented by |vim.Range|
 --- objects.
+---
+--- Range conventions (see |api-indexing|):
+--- - |vim.range.mark()|: (1,0)-indexed mark range. The end is inclusive unless 'selection' is
+---   "exclusive".
+--- - |vim.range.extmark()|: (0,0)-indexed extmark range.
+--- - |vim.range.lsp()|: LSP `lsp.Range` (0-based lines, character offsets in the encoding).
 
 local validate = vim.validate
 local api = vim.api
 local util = require('vim.pos._util')
 
---- Represents a range based on [api-indexing] (0-indexed, end-exclusive). Call `vim.range()` to
+--- Represents a range based on |api-indexing| (0-based, end-exclusive). Call `vim.range()` to
 --- create a new range by passing start and end positions (|vim.Pos|).
 ---
 --- Both positions must have the same optional fields, which may enable additional capabilities
@@ -30,16 +36,16 @@ local util = require('vim.pos._util')
 --- -- a range starting at the row 3, column 5 and ending at where the row 3 ends
 --- -- (including the newline at the end of line 3).
 ---
---- -- Operators are overloaded for comparing two `vim.Pos` objects.
+--- -- Operators are overloaded for comparing two `vim.Range` objects.
 --- if range1 == range2 then
 ---   print("range1 and range2 are the same range")
 --- end
 --- ```
 ---
 ---@class vim.Range
----@field start_row integer 0-based byte index.
+---@field start_row integer 0-based line index.
 ---@field start_col integer 0-based byte index.
----@field end_row integer 0-based byte index.
+---@field end_row integer 0-based line index.
 ---@field end_col integer 0-based byte index.
 ---@field buf integer Optional buffer handle.
 ---@field private [1] integer underlying representation of start_row
@@ -283,7 +289,7 @@ function M.intersect(r1, r2)
   return M.new(r1.buf, rs[1], rs[2], re[3], re[4])
 end
 
---- Converts |vim.Range| to `lsp.Range`.
+--- Converts |vim.Range| to `lsp.Range` (0-based lines, character offsets in {position_encoding}).
 ---
 --- Example:
 --- ```lua
@@ -307,7 +313,8 @@ function M.to_lsp(range, position_encoding)
   }
 end
 
---- Creates a new |vim.Range| from `lsp.Range`.
+--- Creates a new |vim.Range| from `lsp.Range` (0-based lines, character offsets in
+--- {position_encoding}).
 ---
 --- Example:
 --- ```lua
@@ -336,7 +343,8 @@ function M.lsp(buf, range, position_encoding)
   return M.new(buf, start_row, start_col, end_row, end_col)
 end
 
---- Converts |vim.Range| to extmark range (see |api-indexing|).
+--- Converts |vim.Range| to mark range (1,0)-indexed (see |api-indexing|). The end is
+--- inclusive unless 'selection' is "exclusive".
 ---
 --- Example:
 --- ```lua
@@ -361,7 +369,8 @@ function M.to_mark(range)
   return start_row, start_col, end_row, end_col
 end
 
---- Creates a new |vim.Range| from "mark-indexed" range (see |api-indexing|).
+--- Creates a new |vim.Range| from mark range (1,0)-indexed (see |api-indexing|). The end
+--- is treated as inclusive unless 'selection' is "exclusive".
 ---
 --- Example:
 --- ```lua
@@ -398,7 +407,7 @@ function M.mark(buf, start_lnum, start_col, end_lnum, end_col)
   return M.new(buf, start_lnum, start_col, end_lnum, end_col)
 end
 
---- Converts |vim.Range| to extmark range (see |api-indexing|).
+--- Converts |vim.Range| to extmark range (0,0)-indexed (see |api-indexing|).
 ---
 --- Example:
 --- ```lua
@@ -434,7 +443,7 @@ function M.to_extmark(range)
   return start_row, start_col, end_row, end_col
 end
 
---- Creates a new |vim.Range| from extmark range (see |api-indexing|).
+--- Creates a new |vim.Range| from extmark range (0,0)-indexed (see |api-indexing|).
 ---
 --- Example:
 --- ```lua
